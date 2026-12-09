@@ -1,0 +1,11 @@
+{
+  "name": "Riftbound Tournament Manager",
+  "short_name": "Riftbound",
+  "description": "Gerenciador de torneios Riftbound TCG",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#080B12",
+  "theme_color": "#080B12",
+  "icons": [{"src":"assets/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
