@@ -51,3 +51,8 @@ O pareamento suíço e os critérios de classificação são heurísticos e auxi
 Direção visual Hextech com fundo #080B12, superfícies #111724, texto branco-pergaminho #F0E6D2, detalhes dourados #C89B3C e acentos ciano #0AC8B9. As cores dos domínios são usadas em etiquetas discretas.
 
 Ferramenta comunitária independente para organização de torneios.
+
+---
+
+<p align="center"><img src="assets/bebop-space-cowboy.svg" width="520" alt="Arte pixel art inspirada em Cowboy Bebop"></p>
+<p align="center"><sub>Um pequeno aceno a <em>Cowboy Bebop</em> — see you, space cowboy.</sub></p>
