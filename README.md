@@ -54,7 +54,5 @@ Ferramenta comunitária independente para organização de torneios.
 
 ---
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/ProfHohnny/portifolio/main/assets/spike-idle.gif" width="360" alt="Spike Spiegel em pixel art animada, de Cowboy Bebop">
-</p>
-<p align="center"><sub>See you, space cowboy. — uma homenagem a <em>Cowboy Bebop</em>.</sub></p>
+<p align="center"><img src="https://media1.tenor.com/m/nuzSF2TFK2MAAAAd/cowboy-bebop-spike-death.gif" width="620" alt="Spike Spiegel com a arma apontada, em GIF de Cowboy Bebop"></p>
+<p align="center"><sub>See you, space cowboy. · <em>Cowboy Bebop</em></sub></p>
