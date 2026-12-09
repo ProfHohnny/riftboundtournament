@@ -1,32 +1,53 @@
 # Riftbound Tournament Manager — v2.1 Hextech
 
-Painel para organizar torneios presenciais de Riftbound TCG no navegador, em desktop, celular ou tablet.
+Aplicação web/PWA para organizar torneios presenciais de **Riftbound TCG** em desktop, celular ou tablet. Interface competitiva em dark mode, com persistência local e suporte a uso offline após o primeiro acesso.
 
 ## Recursos
-- Cadastro individual e em lote de participantes.
-- Pareamentos suíços aproximados e distribuição equilibrada de BYEs.
-- Registro e correção de resultados.
-- Classificação do evento e força dos adversários.
-- Cronômetro de rodada.
-- Cópia de confrontos e ranking para WhatsApp.
-- Histórico local de eventos.
-- Backup e restauração por arquivo JSON.
-- PWA com cache para uso offline após o primeiro acesso.
 
-## Publicação no GitHub Pages
-1. Envie os arquivos do pacote para a raiz deste repositório, incluindo `index.html`, `manifest.webmanifest`, `sw.js` e a pasta `assets/`.
+- Cadastro individual e em lote de participantes.
+- Pareamentos suíços aproximados, com tentativa de evitar confrontos repetidos.
+- Distribuição equilibrada de BYEs.
+- Registro e correção de resultados.
+- Classificação do evento, vitórias, derrotas e força dos adversários.
+- Rodadas automáticas ou definidas manualmente.
+- Cronômetro de rodada.
+- Cópia de pareamentos e classificação para WhatsApp.
+- Histórico de eventos.
+- Backup e restauração por arquivo JSON.
+- PWA com service worker e cache para uso offline.
+
+## Tecnologias e armazenamento
+
+O projeto é um frontend estático em HTML, CSS e JavaScript, sem backend obrigatório. Os dados ficam no navegador do organizador (IndexedDB, com alternativa de armazenamento local). Não há login nem sincronização em nuvem nesta versão.
+
+Exporte backups JSON periodicamente, principalmente antes de trocar de aparelho, limpar os dados do navegador ou reinstalar o navegador.
+
+## Executar localmente
+
+Como o service worker e alguns recursos do navegador exigem HTTP/HTTPS, use um servidor local. Por exemplo:
+
+~~~bash
+python -m http.server 8080
+~~~
+
+Acesse http://localhost:8080.
+
+## Publicar no GitHub Pages
+
+1. Mantenha index.html, manifest.webmanifest, sw.js e a pasta assets/ na raiz do repositório.
 2. Abra **Settings → Pages**.
 3. Em **Build and deployment**, selecione **Deploy from a branch**.
-4. Escolha a branch `main` e a pasta `/(root)`, depois salve.
-5. Aguarde a publicação. O endereço esperado é https://profhohnny.github.io/riftboundtournament/.
+4. Escolha a branch main e a pasta /(root).
+5. Salve e aguarde a conclusão do deploy.
 
-## Dados e privacidade
-Os dados dos torneios são salvos localmente no navegador (IndexedDB, com alternativa de armazenamento local). O GitHub Pages hospeda os arquivos do aplicativo, mas não recebe os resultados. Não há login nem sincronização em nuvem nesta versão. Exporte backups JSON periodicamente e antes de trocar de dispositivo ou limpar os dados do navegador.
+Endereço esperado: https://profhohnny.github.io/riftboundtournament/
 
 ## Observação competitiva
-O pareamento suíço e os critérios de classificação são auxiliares/heurísticos; não representam certificação de conformidade integral com o regulamento oficial de Riftbound. Confira as regras e os critérios oficiais do evento antes de divulgar uma classificação definitiva.
+
+O pareamento suíço e os critérios de classificação são heurísticos e auxiliares. Esta ferramenta não declara conformidade integral com o regulamento oficial de Riftbound. Confira as regras e os critérios oficiais do evento antes de divulgar uma classificação definitiva.
 
 ## Identidade visual
-Direção visual competitiva inspirada em painéis de TCG, com fundo escuro, superfícies azul-carvão, tipografia branco-pergaminho, detalhes dourados e acentos ciano.
+
+Direção visual Hextech com fundo #080B12, superfícies #111724, texto branco-pergaminho #F0E6D2, detalhes dourados #C89B3C e acentos ciano #0AC8B9. As cores dos domínios são usadas em etiquetas discretas.
 
 Ferramenta comunitária independente para organização de torneios.
