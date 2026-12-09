@@ -1,31 +1,32 @@
 # Riftbound Tournament Manager — v2.1 Hextech
 
-Aplicativo web para organização de torneios presenciais de Riftbound TCG. Interface responsiva para desktop, celular e tablet, com suporte a instalação como PWA.
+Painel para organizar torneios presenciais de Riftbound TCG no navegador, em desktop, celular ou tablet.
 
 ## Recursos
 - Cadastro individual e em lote de participantes.
-- Pareamentos suíços heurísticos, priorizando pontuações próximas e evitando confrontos repetidos quando possível.
-- BYE para número ímpar de jogadores, com distribuição equilibrada.
+- Pareamentos suíços aproximados e distribuição equilibrada de BYEs.
 - Registro e correção de resultados.
-- Classificação da sessão, histórico de eventos e cronômetro de rodada.
-- Texto pronto para copiar e compartilhar no WhatsApp.
-- Backup e restauração dos dados em JSON.
-- Persistência local no navegador via IndexedDB e modo offline após o primeiro acesso.
+- Classificação do evento e força dos adversários.
+- Cronômetro de rodada.
+- Cópia de confrontos e ranking para WhatsApp.
+- Histórico local de eventos.
+- Backup e restauração por arquivo JSON.
+- PWA com cache para uso offline após o primeiro acesso.
 
 ## Publicação no GitHub Pages
-1. Envie os arquivos do projeto para a raiz da branch `main`.
-2. No GitHub, abra **Settings → Pages**.
+1. Envie os arquivos do pacote para a raiz deste repositório, incluindo `index.html`, `manifest.webmanifest`, `sw.js` e a pasta `assets/`.
+2. Abra **Settings → Pages**.
 3. Em **Build and deployment**, selecione **Deploy from a branch**.
-4. Escolha `main` e `/(root)`, e salve.
-5. Aguarde a publicação e acesse o endereço indicado pelo GitHub Pages.
+4. Escolha a branch `main` e a pasta `/(root)`, depois salve.
+5. Aguarde a publicação. O endereço esperado é https://profhohnny.github.io/riftboundtournament/.
 
 ## Dados e privacidade
-Os dados do torneio são armazenados localmente no navegador/dispositivo. O GitHub Pages hospeda apenas os arquivos do aplicativo; não existe sincronização automática entre dispositivos ou armazenamento em nuvem. Use o backup JSON para transferir ou preservar eventos.
+Os dados dos torneios são salvos localmente no navegador (IndexedDB, com alternativa de armazenamento local). O GitHub Pages hospeda os arquivos do aplicativo, mas não recebe os resultados. Não há login nem sincronização em nuvem nesta versão. Exporte backups JSON periodicamente e antes de trocar de dispositivo ou limpar os dados do navegador.
 
-## Limitações competitivas
-O pareamento e os critérios auxiliares de classificação são heurísticos e não constituem certificação de conformidade integral com o regulamento oficial. Para eventos sancionados ou competitivos, confira as regras e os critérios oficiais vigentes.
+## Observação competitiva
+O pareamento suíço e os critérios de classificação são auxiliares/heurísticos; não representam certificação de conformidade integral com o regulamento oficial de Riftbound. Confira as regras e os critérios oficiais do evento antes de divulgar uma classificação definitiva.
 
 ## Identidade visual
-Tema escuro Hextech com fundo `#080B12`, superfícies `#111724`, texto `#F0E6D2`, ouro `#C89B3C` e ciano `#0AC8B9`.
+Direção visual competitiva inspirada em painéis de TCG, com fundo escuro, superfícies azul-carvão, tipografia branco-pergaminho, detalhes dourados e acentos ciano.
 
 Ferramenta comunitária independente para organização de torneios.
