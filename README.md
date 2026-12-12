@@ -1,56 +1,55 @@
-# Riftbound Tournament Manager — v2.1 Hextech
+# Riftbound Tournament Manager — v3 Nexus
 
-Aplicação web/PWA para organizar torneios presenciais de **Riftbound TCG** em desktop, celular ou tablet. Interface competitiva em dark mode, com persistência local e suporte a uso offline após o primeiro acesso.
+Aplicação web/PWA para organizar torneios presenciais de **Riftbound TCG** na loja, em desktop, celular ou tablet. Visual inspirado no cliente de League of Legends (azul-marinho, dourado Hextech, lado azul × lado vermelho) com a identidade do Riftbound: cristal do Nexus, os seis domínios e a Legend de cada jogador.
+
+Roda **100% offline no aparelho do organizador**, sem servidor e sem login. Publicado no GitHub Pages, depois do primeiro acesso o service worker mantém tudo em cache.
 
 ## Recursos
 
-- Cadastro individual e em lote de participantes.
-- Pareamentos suíços aproximados, com tentativa de evitar confrontos repetidos.
-- Distribuição equilibrada de BYEs.
-- Registro e correção de resultados.
-- Classificação do evento, vitórias, derrotas e força dos adversários.
-- Rodadas automáticas ou definidas manualmente.
-- Cronômetro de rodada.
-- Cópia de pareamentos e classificação para WhatsApp.
-- Histórico de eventos.
-- Backup e restauração por arquivo JSON.
-- PWA com service worker e cache para uso offline.
+- Cadastro de jogadores com **Legend e domínios** (Fury, Calm, Mind, Body, Chaos, Order), individual ou em lote no formato `Nome; Legend`.
+- **Check-in** antes da primeira rodada, **drop** durante o torneio (a mesa atual vira W.O.) e **entrada tardia** a partir da próxima rodada.
+- Pareamento suíço por faixa de pontos, evitando revanche sempre que possível e avisando quando ela for inevitável.
+- **BYE** para o jogador de menor classificação que ainda não recebeu folga, valendo vitória (3 pontos).
+- Resultado **MD3** por mesa: 2–0, 2–1, empate, W.O. e correção de resultado.
+- Pontuação **3/1/0** e desempates **OMW% → GW% → OGW%**, com piso de 33%.
+- **Top 4 ou Top 8** opcional após o suíço, com chave visual e seeding pela classificação.
+- Cronômetro de rodada (60 min por padrão) com alertas sonoros aos 10, 5 e 0 minutos, tempo extra por mesa e **modo projetor** em tela cheia para a TV da loja.
+- Classificação ao vivo, meta de domínios do salão e cópia de confrontos/ranking para WhatsApp.
+- Histórico de eventos arquivados neste aparelho.
+- **Backup e restauração por arquivo JSON**: exporte ao encerrar o evento e carregue depois, em qualquer dispositivo. Backups das versões anteriores continuam importáveis.
+- PWA instalável, com cache para uso offline.
 
 ## Tecnologias e armazenamento
 
-O projeto é um frontend estático em HTML, CSS e JavaScript, sem backend obrigatório. Os dados ficam no navegador do organizador (IndexedDB, com alternativa de armazenamento local). Não há login nem sincronização em nuvem nesta versão.
+Frontend estático em HTML, CSS e JavaScript, sem dependências externas e sem backend. Os dados ficam no navegador do organizador (IndexedDB, com alternativa em armazenamento local).
 
 Exporte backups JSON periodicamente, principalmente antes de trocar de aparelho, limpar os dados do navegador ou reinstalar o navegador.
 
 ## Executar localmente
 
-Como o service worker e alguns recursos do navegador exigem HTTP/HTTPS, use um servidor local. Por exemplo:
+Como o service worker exige HTTP/HTTPS, use um servidor local:
 
 ~~~bash
 python -m http.server 8080
 ~~~
 
-Acesse http://localhost:8080.
+Acesse http://localhost:8080. Para ver uma demonstração com dados de exemplo (sem salvar nada), abra `http://localhost:8080/?demo=1`.
 
 ## Publicar no GitHub Pages
 
-1. Mantenha index.html, manifest.webmanifest, sw.js e a pasta assets/ na raiz do repositório.
+1. Mantenha `index.html`, `manifest.webmanifest`, `sw.js` e a pasta `assets/` na raiz do repositório.
 2. Abra **Settings → Pages**.
 3. Em **Build and deployment**, selecione **Deploy from a branch**.
-4. Escolha a branch main e a pasta /(root).
-5. Salve e aguarde a conclusão do deploy.
+4. Escolha a branch `main` e a pasta `/(root)`.
+5. Salve e aguarde o deploy.
 
 Endereço esperado: https://profhohnny.github.io/riftboundtournament/
 
 ## Observação competitiva
 
-O pareamento suíço e os critérios de classificação são heurísticos e auxiliares. Esta ferramenta não declara conformidade integral com o regulamento oficial de Riftbound. Confira as regras e os critérios oficiais do evento antes de divulgar uma classificação definitiva.
+O pareamento e os desempates seguem a convenção dos eventos de Riftbound (MD3, 3/1/0, OMW%/GW%/OGW%), mas esta é uma ferramenta comunitária auxiliar e não declara conformidade integral com o regulamento oficial. Confira as regras do evento antes de divulgar uma classificação definitiva.
 
-## Identidade visual
-
-Direção visual Hextech com fundo #080B12, superfícies #111724, texto branco-pergaminho #F0E6D2, detalhes dourados #C89B3C e acentos ciano #0AC8B9. As cores dos domínios são usadas em etiquetas discretas.
-
-Ferramenta comunitária independente para organização de torneios.
+Ferramenta comunitária independente. League of Legends e Riftbound são marcas da Riot Games.
 
 ---
 

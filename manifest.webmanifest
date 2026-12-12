@@ -1,11 +1,18 @@
 {
   "name": "Riftbound Tournament Manager",
   "short_name": "Riftbound",
-  "description": "Gerenciador de torneios Riftbound TCG",
+  "description": "Pareamentos suíços, resultados MD3, classificação e top cut de Riftbound. Offline, sem servidor, com backup local em JSON.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#080B12",
-  "theme_color": "#080B12",
-  "icons": [{"src":"assets/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+  "background_color": "#010a13",
+  "theme_color": "#010a13",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
