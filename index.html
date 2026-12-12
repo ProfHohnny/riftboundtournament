@@ -126,15 +126,18 @@ nav.main-nav button.active:after{content:"";position:absolute;left:11px;right:11
 .versus{display:grid;grid-template-columns:1fr 52px 1fr;align-items:center;position:relative}
 .fighter{text-align:center;padding:4px 2px;min-width:0}
 .fighter.loser{opacity:.55}
-.avatar{width:58px;height:64px;margin:0 auto 8px;display:grid;place-items:center;
+.avatar{width:62px;height:68px;margin:0 auto 8px;display:grid;place-items:center;
   font-family:Georgia,serif;font-size:22px;font-weight:700;color:#fff;
   clip-path:polygon(50% 0,100% 22%,100% 78%,50% 100%,0 78%,0 22%)}
-.avatar.blue{background:linear-gradient(180deg,#0a82c8,#073a63)}
-.avatar.red{background:linear-gradient(180deg,#e84057,#6d1220)}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.avatar.blue{background:linear-gradient(180deg,#0a82c8,#073a63);filter:drop-shadow(0 0 7px rgba(10,130,200,.75))}
+.avatar.red{background:linear-gradient(180deg,#e84057,#6d1220);filter:drop-shadow(0 0 7px rgba(232,64,87,.7))}
 .fighter .name{font-weight:800;font-size:15px;color:var(--gold2);overflow-wrap:anywhere}
 .legend{font-size:11px;color:var(--muted);margin-top:2px}
 .legend b{color:#d8cfb8}
-.dots{display:inline-flex;gap:5px;vertical-align:middle;margin-left:6px}
+.dots{display:inline-flex;gap:5px;vertical-align:middle;margin-left:7px}
+.dots img{width:20px;height:20px;object-fit:cover;border-radius:5px;border:1px solid rgba(200,170,110,.45);display:block}
+.domain img,.meta-row .lbl img{width:21px;height:21px;object-fit:cover;border-radius:5px;border:1px solid rgba(200,170,110,.4);display:block}
 .dots i{width:8px;height:8px;transform:rotate(45deg);display:block}
 .record{font-size:11px;color:var(--dim);margin-top:5px;font-variant-numeric:tabular-nums}
 .record b{color:var(--gold)}
@@ -503,24 +506,33 @@ League of Legends e Riftbound são marcas da Riot Games</div>
   <button class="btn gold" id="modalConfirm">Confirmar</button></div>
 </div></div>
 
+<script src="assets/legends.js"></script>
 <script>
 'use strict';
 /* ================= LÓGICA PURA (testável fora do navegador) ================= */
 /*LOGIC-START*/
 const DOMAINS=['fury','calm','mind','body','chaos','order'];
 const DOMAIN_LABEL={fury:'Fury',calm:'Calm',mind:'Mind',body:'Body',chaos:'Chaos',order:'Order'};
-const LEGEND_DOMAINS={
-  "Kai'Sa":['fury','mind'],'Master Yi':['calm','body'],'LeBlanc':['mind','order'],
-  'Miss Fortune':['body','chaos'],'Azir':['calm','order'],'Ezreal':['mind','chaos'],
-  'Annie':['chaos','fury'],'Sivir':['body','chaos'],'Diana':['chaos','mind'],
-  'Draven':['fury','chaos'],'Irelia':['calm','chaos'],'Lillia':['calm','mind'],
-  'Lucian':['body','fury'],'Poppy':['body','order'],"Rek'Sai":['fury','order'],
-  'Rengar':['body','fury'],'Sett':['body','order'],'Vex':['calm','chaos'],
-  'Viktor':['mind','order'],'Volibear':['body','fury'],"Kha'Zix":['body','chaos'],
-  'Nasus':['calm','mind'],'Ornn':['calm','mind'],'Fiora':['body','order'],
-  'Akali':['fury','calm'],'Ahri':['calm','chaos'],'Jinx':['chaos','fury'],
-  'Lux':['mind','order'],'Yasuo':['calm','chaos'],'Darius':['fury','body'],
-  'Lee Sin':['calm','body'],'Tryndamere':['calm','body']
+const LEGEND_DOMAINS={  /* 58 Legends / 57 campeoes, conferido em dez/2026 */
+  "Ahri":["calm", "mind"], "Akali":["fury", "calm"], "Ambessa":["body", "order"],
+  "Annie":["fury", "chaos"], "Azir":["calm", "order"], "Darius":["fury", "order"],
+  "Diana":["mind", "chaos"], "Draven":["fury", "chaos"], "Ekko":["fury", "mind"],
+  "Evelynn":["body", "chaos"], "Ezreal":["mind", "chaos"], "Fiora":["body", "order"],
+  "Garen":["body", "order"], "Irelia":["calm", "chaos"], "Ivern":["calm", "order"],
+  "Jarvan IV":["body", "order"], "Jax":["calm", "body"], "Jayce":["mind", "body"],
+  "Jhin":["fury", "mind"], "Jinx":["fury", "chaos"], "K'Sante":["calm", "body"],
+  "Kai'Sa":["fury", "mind"], "Kennen":["chaos", "order"], "Kha'Zix":["body", "chaos"],
+  "LeBlanc":["mind", "order"], "Lee Sin":["calm", "body"], "Leona":["calm", "order"],
+  "Lillia":["calm", "mind"], "Lucian":["fury", "body"], "Lux":["mind", "order"],
+  "Master Yi":["calm", "body"], "Mel":["mind", "chaos"], "Miss Fortune":["body", "chaos"],
+  "Mordekaiser":["fury", "order"], "Nasus":["calm", "mind"], "Orianna":["calm", "mind"],
+  "Ornn":["calm", "mind"], "Poppy":["body", "order"], "Pyke":["fury", "chaos"],
+  "Rek'Sai":["fury", "order"], "Renata Glasc":["mind", "order"], "Renekton":["fury", "body"],
+  "Rengar":["fury", "body"], "Riven":["calm", "chaos"], "Rumble":["fury", "mind"],
+  "Seraphine":["mind", "order"], "Sett":["body", "order"], "Shen":["calm", "order"],
+  "Sivir":["body", "chaos"], "Teemo":["mind", "chaos"], "Vex":["calm", "chaos"],
+  "Vi":["fury", "order"], "Viktor":["mind", "order"], "Volibear":["fury", "body"],
+  "Yasuo":["calm", "chaos"], "Zed":["fury", "chaos"], "Ziggs":["fury", "chaos"],
 };
 const LEGENDS=Object.keys(LEGEND_DOMAINS).sort((a,b)=>a.localeCompare(b,'pt-BR'));
 const RESULT_GAMES={'2-0':[2,0],'2-1':[2,1],'1-1':[1,1],'0-0':[0,0],'1-2':[1,2],'0-2':[0,2],
@@ -1156,16 +1168,30 @@ document.getElementById('copyPairingsBtn2').onclick=()=>copyText(pairingsMessage
 
 /* ================= RENDER ================= */
 const pct=x=>Math.round(x*100)+'%';
+function runeImg(d,size){
+  const art=(window.RUNE_ART||{})[d];
+  if(art)return `<img src="${art}" alt="Runa ${DOMAIN_LABEL[d]}" title="${DOMAIN_LABEL[d]}">`;
+  return `<i style="background:var(--${d})" title="${DOMAIN_LABEL[d]}"></i>`;
+}
 function domainDots(p){
   if(!p||!p.domains||!p.domains.length)return'';
-  return '<span class="dots">'+p.domains.map(d=>
-    `<i style="background:var(--${d})" title="${DOMAIN_LABEL[d]}"></i>`).join('')+'</span>';
+  return '<span class="dots">'+p.domains.map(d=>runeImg(d)).join('')+'</span>';
+}
+function legendArt(legend){
+  const art=window.LEGEND_ART||{};
+  const key=Object.keys(art).find(k=>k.toLowerCase()===String(legend||'').trim().toLowerCase());
+  return key?art[key]:null;
+}
+function avatarHTML(p,side){
+  const art=p?legendArt(p.legend):null;
+  if(art)return `<div class="avatar ${side}"><img src="${art}" alt="${esc(p.legend)}"></div>`;
+  return `<div class="avatar ${side}">${esc((p?p.name.trim()[0]:'?')||'?').toUpperCase()}</div>`;
 }
 function fighterHTML(p,side,st,winnerId){
   if(!p)return'<div class="fighter"><div class="name">—</div></div>';
   const loser=winnerId&&winnerId!==p.id;
   return `<div class="fighter ${loser?'loser':''}">
-    <div class="avatar ${side}">${esc(p.name.trim()[0]||'?').toUpperCase()}</div>
+    ${avatarHTML(p,side)}
     <div class="name">${esc(p.name)}</div>
     <div class="legend">${p.legend?'<b>'+esc(p.legend)+'</b>':'<span>sem Legend</span>'}${domainDots(p)}</div>
     <div class="record">${recordText(st)} · <b>${st.points} pts</b></div></div>`;
@@ -1229,7 +1255,7 @@ function domainsHTML(){
   const max=Math.max(1,...Object.values(counts));
   if(!s().players.length)return'<div class="empty">Cadastre as Legends para ver o meta do salão.</div>';
   return DOMAINS.map(d=>`<div class="meta-row">
-    <span class="lbl" style="color:var(--${d})"><i style="background:var(--${d})"></i>${DOMAIN_LABEL[d].toUpperCase()}</span>
+    <span class="lbl" style="color:var(--${d})">${runeImg(d)}${DOMAIN_LABEL[d].toUpperCase()}</span>
     <div class="bar"><span style="width:${counts[d]/max*100}%;background:var(--${d})"></span></div>
     <span class="n">${counts[d]}</span></div>`).join('');
 }
@@ -1250,7 +1276,7 @@ function renderPlayers(){
   }
   list.innerHTML='<div class="player-list">'+s().players.map(p=>`
     <div class="player-row ${p.dropped?'dropped':''}">
-      <div class="avatar ${p.dropped?'red':'blue'}">${esc(p.name.trim()[0]||'?').toUpperCase()}</div>
+      ${avatarHTML(p,p.dropped?'red':'blue')}
       <div class="player-info"><div class="player-name">${esc(p.name)}
         ${p.late?'<span class="pill">ENTRADA TARDIA</span>':''}
         ${p.dropped?'<span class="pill red">DROP</span>':''}</div>
@@ -1419,6 +1445,11 @@ function seedDemo(){
 }
 
 fillDomainSelects();
+document.querySelectorAll('.domains .domain').forEach(el=>{
+  const d=el.textContent.trim().toLowerCase();
+  const art=(window.RUNE_ART||{})[d];
+  if(art)el.querySelector('i').outerHTML='<img src="'+art+'" alt="">';
+});
 const startTab=new URLSearchParams(location.search).get('tab')||location.hash.replace('#','');
 if(['overview','players','pairings','standings','history','settings'].includes(startTab))go(startTab);
 if('serviceWorker'in navigator&&location.protocol!=='file:')

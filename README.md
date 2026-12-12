@@ -6,7 +6,7 @@ Roda **100% offline no aparelho do organizador**, sem servidor e sem login. Publ
 
 ## Recursos
 
-- Cadastro de jogadores com **Legend e domínios** (Fury, Calm, Mind, Body, Chaos, Order), individual ou em lote no formato `Nome; Legend`.
+- Cadastro de jogadores com **Legend e domínios**, com a **foto da Legend como avatar nas mesas** e os **símbolos das runas de domínio** no lugar dos losangos (todas as 58 Legends / 57 campeões atuais; imagens oficiais embutidas no app para funcionar offline) (Fury, Calm, Mind, Body, Chaos, Order), individual ou em lote no formato `Nome; Legend`.
 - **Check-in** antes da primeira rodada, **drop** durante o torneio (a mesa atual vira W.O.) e **entrada tardia** a partir da próxima rodada.
 - Pareamento suíço por faixa de pontos, evitando revanche sempre que possível e avisando quando ela for inevitável.
 - **BYE** para o jogador de menor classificação que ainda não recebeu folga, valendo vitória (3 pontos).
