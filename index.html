@@ -479,10 +479,18 @@ pre.preview{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.65 ui-monosp
     <div class="toolbar" style="margin-top:6px">
       <button class="btn" id="bulkPastBtn">Importar lote</button>
       <span class="pill cyan" id="pastCount">0 REGISTROS</span>
+      <button class="btn danger" id="clearPastBtn">Apagar todos os registros</button>
     </div>
     <div id="pastList" style="margin-top:14px"></div>
   </div>
-  <div class="panel"><h4>Eventos arquivados</h4><div id="historyList"></div></div>
+  <div class="panel"><h4>Eventos arquivados</h4>
+    <div class="toolbar" style="margin:-4px 0 14px">
+      <span class="pill cyan" id="historyCount">0 EVENTOS</span>
+      <button class="btn danger" id="clearHistoryBtn">Apagar todo o histórico</button>
+    </div>
+    <p class="sub" style="line-height:1.7">Excluir um evento arquivado tira as partidas dele do
+    <b>winrate de carreira</b> de todo mundo. Se quiser guardar antes, exporte o backup JSON.</p>
+    <div id="historyList"></div></div>
 </section>
 
 <!-- ============ CONFIGURAÇÕES ============ -->
@@ -1151,6 +1159,7 @@ function renderPast(){
   const list=document.getElementById('pastList');
   const items=[...(app.pastMatches||[])].reverse();
   document.getElementById('pastCount').textContent=items.length+' REGISTRO(S)';
+  document.getElementById('clearPastBtn').disabled=!items.length;
   const known=new Set();
   s().players.forEach(p=>known.add(p.name));
   (app.events||[]).forEach(ev=>(ev.players||[]).forEach(p=>known.add(p.name)));
@@ -1711,13 +1720,45 @@ function renderStandings(){
   }
   document.getElementById('rankingPreview').textContent=rankingMessage();
 }
+/* ---- deletar histórico ---- */
+function deleteArchivedEvent(index){
+  const ev=app.events[index];if(!ev)return;
+  if(!confirm('Excluir o evento arquivado "'+ev.name+'" do histórico?\n\n'+
+    'As partidas dele saem do winrate de carreira de todo mundo. '+
+    'Isso não tem desfazer — exporte o backup antes se quiser guardar.'))return;
+  app.events.splice(index,1);
+  persist();render();toast('Evento "'+ev.name+'" excluído do histórico.');
+}
+function clearHistory(){
+  if(!app.events.length)return toast('O histórico já está vazio.');
+  if(!confirm('Apagar TODO o histórico de eventos arquivados ('+app.events.length+' evento(s))?\n\n'+
+    'As partidas deles saem do winrate de carreira. O torneio atual e as partidas passadas importadas não são afetados. '+
+    'Isso não tem desfazer — exporte o backup antes se quiser guardar.'))return;
+  app.events=[];
+  persist();render();toast('Histórico de eventos apagado.');
+}
+function clearPastMatches(){
+  const n=(app.pastMatches||[]).length;
+  if(!n)return toast('Não há partidas passadas importadas.');
+  if(!confirm('Apagar TODOS os '+n+' registro(s) de partidas passadas importadas?\n\n'+
+    'Eles saem do winrate de carreira. Os eventos arquivados não são afetados. '+
+    'Isso não tem desfazer — exporte o backup antes se quiser guardar.'))return;
+  app.pastMatches=[];
+  persist();render();toast('Registros de partidas passadas apagados.');
+}
+document.getElementById('clearHistoryBtn').onclick=clearHistory;
+document.getElementById('clearPastBtn').onclick=clearPastMatches;
+
 function renderHistory(){
   const el=document.getElementById('historyList');
+  document.getElementById('historyCount').textContent=
+    app.events.length+' EVENTO(S) ARQUIVADO(S)';
+  document.getElementById('clearHistoryBtn').disabled=!app.events.length;
   if(!app.events.length){
     el.innerHTML='<div class="empty"><strong>Nenhum evento arquivado</strong>Ao encerrar um torneio, ele fica registrado aqui.</div>';
     return;
   }
-  el.innerHTML=[...app.events].reverse().map(ev=>{
+  el.innerHTML=app.events.map((ev,index)=>({ev,index})).reverse().map(({ev,index})=>{
     const roster=Array.isArray(ev.players)?ev.players:[];
     const nameOf=id=>{const p=roster.find(x=>x.id===id);return p?p.name:'Jogador'};
     const rounds=ev.roundHistory||[];
@@ -1725,7 +1766,10 @@ function renderHistory(){
       <div><b>${esc(ev.name)}</b><div class="rank-sub">${esc(ev.date||'')} ·
         ${ev.playerCount||roster.length} jogadores · ${ev.rounds||rounds.length} rodadas
         ${ev.championName?' · ♛ '+esc(ev.championName):''}</div></div>
-      <span class="pill">ARQUIVADO</span></div>
+      <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span class="pill">ARQUIVADO</span>
+        <button class="btn small danger" data-history-delete="${index}">Excluir</button>
+      </span></div>
       <div class="rank-sub" style="margin-top:8px">${roster.slice(0,5).map((p,i)=>
         (i+1)+'. '+esc(p.name)+(p.legend?' ('+esc(p.legend)+')':'')+
         ' — '+((p.stats&&p.stats.points)??p.dayPoints??0)+' pts').join(' · ')}</div>
@@ -1737,6 +1781,8 @@ function renderHistory(){
         </div>`).join('')}</div>`).join('')||'<div class="rank-sub" style="margin-top:8px">Sem detalhes de rodadas neste registro.</div>'}
       </details></div>`;
   }).join('');
+  el.querySelectorAll('[data-history-delete]').forEach(b=>
+    b.onclick=()=>deleteArchivedEvent(Number(b.dataset.historyDelete)));
 }
 function render(){
   const ms=currentMatches(),pend=pendingMatches().length;
@@ -1820,6 +1866,18 @@ function seedDemo(){
     {id:uid(),aName:'Rafael',bName:'',result:null,aggregate:true,wins:16,losses:4,draws:0,event:'Temporada passada'},
     {id:uid(),aName:'Julia',bName:'Bruno',result:'2-1',aggregate:false,event:'Mega Nexus Night'},
     {id:uid(),aName:'Camila',bName:'Pedro',result:'2-0',aggregate:false,event:'Mega Nexus Night'},
+  ];
+  app.events=[
+    {id:uid(),name:'Mega Nexus Night — semana passada',date:'09/12/2026, 23:10',
+     players:[{id:'d1',name:'Rafael',legend:'Azir',stats:{points:9}},
+       {id:'d2',name:'Hohnny',legend:"Kai'Sa",stats:{points:6}}],
+     rounds:3,playerCount:8,championName:'Rafael',
+     roundHistory:[{number:1,matches:[{id:uid(),a:'d1',b:'d2',bye:false,result:'2-1'}]}]},
+    {id:uid(),name:'Nexus Weekly — novembro',date:'25/11/2026, 22:48',
+     players:[{id:'d3',name:'Mariana',legend:'Miss Fortune',stats:{points:9}},
+       {id:'d4',name:'Gabriel',legend:'Master Yi',stats:{points:6}}],
+     rounds:3,playerCount:8,championName:'Mariana',
+     roundHistory:[{number:1,matches:[{id:uid(),a:'d3',b:'d4',bye:false,result:'2-0'}]}]},
   ];
   if(new URLSearchParams(location.search).get('demo')==='final'){
     ev.rounds[2].matches.forEach(m=>{if(!m.result)m.result='2-1'});

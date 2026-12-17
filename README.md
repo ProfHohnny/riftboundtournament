@@ -17,7 +17,7 @@ Roda **100% offline no aparelho do organizador**, sem servidor e sem login. Publ
 - **Top 4 ou Top 8** opcional após o suíço, com chave visual e seeding pela classificação.
 - Cronômetro de rodada (60 min por padrão) com alertas sonoros aos 10, 5 e 0 minutos, tempo extra por mesa e **modo projetor** em tela cheia para a TV da loja.
 - Classificação ao vivo, meta de domínios do salão e cópia de confrontos/ranking para WhatsApp.
-- Histórico de eventos arquivados neste aparelho.
+- Histórico de eventos arquivados neste aparelho, com **exclusão de evento individual, apagar todo o histórico e apagar os registros de partidas passadas** (tudo com confirmação; o que é excluído sai do winrate de carreira).
 - **Backup e restauração por arquivo JSON**: exporte ao encerrar o evento e carregue depois, em qualquer dispositivo. Backups das versões anteriores continuam importáveis.
 - PWA instalável, com cache para uso offline.
 
