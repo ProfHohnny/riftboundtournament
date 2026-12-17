@@ -210,6 +210,21 @@ pre.preview{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.65 ui-monosp
 .champion p{color:var(--muted);font-size:12px}
 .history-card{padding:14px;border:1px solid rgba(200,170,110,.22);background:rgba(255,255,255,.02);margin-bottom:10px}
 .history-top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+/* ---------- winrate / partidas passadas / arte do pódio ---------- */
+.wr{color:var(--cyan);font-weight:800}
+.wr small{color:var(--muted);font-weight:600}
+.past-row{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;
+  padding:10px 12px;border:1px solid rgba(200,170,110,.18);background:rgba(255,255,255,.02);margin-bottom:7px;font-size:13px}
+.past-row .sub2{color:var(--muted);font-size:11px}
+.art-backdrop{position:fixed;inset:0;background:rgba(1,6,12,.92);display:none;align-items:center;justify-content:center;
+  padding:16px;z-index:55;overflow:auto}
+.art-backdrop.open{display:flex}
+.art-modal{width:min(560px,100%);background:linear-gradient(170deg,#0b1a30,#071222);
+  border:1px solid var(--gold-line);padding:20px;text-align:center}
+.art-modal h3{font-family:Georgia,serif;font-size:19px;color:var(--gold2);margin-bottom:4px;letter-spacing:.05em}
+.art-modal canvas{width:min(100%,440px);height:auto;border:1px solid var(--gold-line);margin:12px auto 4px;display:block;
+  box-shadow:0 18px 50px rgba(0,0,0,.6)}
+.art-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
 .toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:60;
   background:linear-gradient(180deg,#0d3b42,#082a33);border:1px solid var(--cyan);color:#cdf6f1;
   padding:12px 20px;font-size:12px;font-weight:800;letter-spacing:.04em;transition:.22s;max-width:92vw;text-align:center}
@@ -417,12 +432,15 @@ pre.preview{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.65 ui-monosp
 <!-- ============ CLASSIFICAÇÃO ============ -->
 <section class="pane" id="standings">
   <div class="section-head"><h3>Classificação</h3><div class="line"></div><span class="pill cyan">LIVE STANDINGS</span>
-    <p>Pontuação 3/1/0 (vitória/empate/derrota, BYE conta como vitória). Desempates: OMW% → GW% → OGW%, com piso de 33%.</p></div>
+    <p>Pontuação 3/1/0 (vitória/empate/derrota, BYE conta como vitória).
+    Desempates: <b>winrate de carreira</b> → OMW% → GW% → OGW% (piso de 33% nos % de adversários).
+    O winrate soma este torneio, os eventos arquivados e as partidas passadas importadas no Histórico.</p></div>
   <div id="championBox2"></div>
   <div class="panel"><h4>Ranking do dia</h4><p class="sub" id="standingsSub"></p>
     <div class="table-wrap" id="standingsTableWrap"></div>
     <div class="toolbar" style="margin-top:14px">
       <button class="btn primary" id="copyRankingBtn">Copiar para WhatsApp</button>
+      <button class="btn gold" id="podiumArtBtn">♛ Gerar arte do pódio</button>
     </div>
   </div>
   <div class="panel"><h4>Mensagem para o grupo</h4><p class="sub">Prévia do texto que será copiado.</p>
@@ -433,8 +451,38 @@ pre.preview{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.65 ui-monosp
 <section class="pane" id="history">
   <div class="section-head"><h3>Histórico de eventos</h3><div class="line"></div>
     <button class="btn" id="exportHistoryBtn">Exportar backup</button>
-    <p>Eventos arquivados neste aparelho, com rodadas e resultados.</p></div>
-  <div class="panel"><div id="historyList"></div></div>
+    <p>Eventos arquivados neste aparelho, com rodadas e resultados. Eles já entram no winrate de carreira.</p></div>
+  <div class="panel"><h4>Partidas passadas (fora do app)</h4>
+    <p class="sub" style="line-height:1.7">Suba resultados de torneios em que vocês <b>não usaram o app</b> para alimentar o
+    <b>winrate de carreira</b>, que é o primeiro desempate da classificação. O nome precisa ser o mesmo do cadastro
+    (maiúsculas e acentos não importam). Não importe de novo um torneio que já está arquivado aqui embaixo, senão conta duas vezes.</p>
+    <div class="form-grid">
+      <div class="field"><label for="pastA">Jogador A</label>
+        <input id="pastA" maxlength="40" placeholder="Ex.: Hohnny" list="knownPlayers" autocomplete="off"></div>
+      <div class="field"><label for="pastResult">Placar (A × B)</label>
+        <select id="pastResult">
+          <option value="2-0">2 – 0</option><option value="2-1">2 – 1</option>
+          <option value="1-1">Empate 1 – 1</option>
+          <option value="1-2">1 – 2</option><option value="0-2">0 – 2</option>
+        </select></div>
+      <div class="field"><label for="pastB">Jogador B</label>
+        <input id="pastB" maxlength="40" placeholder="Ex.: Aluysio" list="knownPlayers" autocomplete="off"></div>
+      <div class="field"><label for="pastEvent">Evento / data (opcional)</label>
+        <input id="pastEvent" maxlength="60" placeholder="Ex.: Mega Nexus Night 16/12" autocomplete="off"></div>
+      <button class="btn gold" id="addPastBtn" style="height:44px">Adicionar partida</button>
+    </div>
+    <datalist id="knownPlayers"></datalist>
+    <div class="field" style="margin-top:16px"><label for="pastBulk">Importar em lote — uma por linha</label>
+      <textarea id="pastBulk" placeholder="Hohnny 2-1 Aluysio&#10;Gio 0-2 Pedro&#10;Turino 12/5"></textarea></div>
+    <p class="sub" style="margin-top:8px;line-height:1.7">Formatos aceitos: <b>Nome A 2-1 Nome B</b> (partida) ou
+    <b>Nome 12/5</b> (placar agregado de vitórias/derrotas, quando você só sabe o total antigo do jogador).</p>
+    <div class="toolbar" style="margin-top:6px">
+      <button class="btn" id="bulkPastBtn">Importar lote</button>
+      <span class="pill cyan" id="pastCount">0 REGISTROS</span>
+    </div>
+    <div id="pastList" style="margin-top:14px"></div>
+  </div>
+  <div class="panel"><h4>Eventos arquivados</h4><div id="historyList"></div></div>
 </section>
 
 <!-- ============ CONFIGURAÇÕES ============ -->
@@ -495,6 +543,19 @@ League of Legends e Riftbound são marcas da Riot Games</div>
   <div class="p-clock" id="pClock">60:00</div>
   <div class="p-event" id="pEvent">Meu torneio</div>
   <div class="p-tables" id="pTables"></div>
+</div>
+
+<div class="art-backdrop" id="artBackdrop" role="dialog" aria-label="Arte do pódio">
+  <div class="art-modal">
+    <h3>Arte do pódio</h3>
+    <p class="sub" style="color:var(--muted);font-size:11px">Com a foto da Legend de cada jogador, pronta para postar no grupo.</p>
+    <canvas id="podiumCanvas" width="1080" height="1350"></canvas>
+    <div class="art-actions">
+      <button class="btn gold" id="artDownloadBtn">Baixar PNG</button>
+      <button class="btn primary" id="artShareBtn">Compartilhar</button>
+      <button class="btn ghost" id="artCloseBtn">Fechar</button>
+    </div>
+  </div>
 </div>
 
 <div class="toast" id="toast" role="status"></div>
@@ -564,9 +625,14 @@ function computeStats(players,rounds){
     s.ogw=s.opps.length?s.opps.reduce((t,o)=>t+(st[o]?gw(st[o]):1/3),0)/s.opps.length:1/3;}
   return st;
 }
-function sortStandings(players,stats){
+/* Desempate: pontos -> winrate de carreira -> OMW -> GW -> OGW.
+   winrates: mapa id -> {wr, games} (opcional; sem ele, ordem clássica). */
+function sortStandings(players,stats,winrates){
+  const wr=id=>{const w=winrates&&winrates[id];return w&&w.games>0?w.wr:-1};
+  const gm=id=>{const w=winrates&&winrates[id];return w?w.games:0};
   return [...players].sort((a,b)=>{const A=stats[a.id],B=stats[b.id];
-    return B.points-A.points||B.omw-A.omw||B.gwp-A.gwp||B.ogw-A.ogw||a.name.localeCompare(b.name,'pt-BR')});
+    return B.points-A.points||wr(b.id)-wr(a.id)||gm(b.id)-gm(a.id)
+      ||B.omw-A.omw||B.gwp-A.gwp||B.ogw-A.ogw||a.name.localeCompare(b.name,'pt-BR')});
 }
 /* Pareamento suíço: busca com backtracking minimizando revanche e
    diferença de pontos. Devolve pares [idA,idB] e o BYE (ou null). */
@@ -641,13 +707,58 @@ const freshEvent=()=>({id:uid(),name:'Meu torneio',createdAt:new Date().toISOStr
   players:[],rounds:[],phase:'swiss',cut:null,championId:null,
   roundMode:'auto',roundLimit:4,cutSize:0,roundMinutes:60,
   timerDuration:3600,timerRemaining:3600,timerEndsAt:null,timerRunning:false,alerted:{}});
-const fresh=()=>({schema:3,current:freshEvent(),events:[]});
+const fresh=()=>({schema:3,current:freshEvent(),events:[],pastMatches:[]});
 let app=fresh(),db=null,saveTimer=null,modalAction=null,demoMode=false;
 const s=()=>app.current;
 const player=id=>s().players.find(p=>p.id===id);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const stats=()=>computeStats(s().players,s().rounds);
-const standings=()=>sortStandings(s().players,stats());
+const standings=()=>sortStandings(s().players,stats(),careerWinrates());
+
+/* ---- winrate de carreira ----
+   Soma, por nome do jogador: partidas deste torneio + eventos arquivados
+   + partidas passadas importadas (individuais ou placar agregado).
+   BYE não conta (não foi partida jogada). Empate conta meia vitória. */
+const nameKey=n=>String(n||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');
+function careerMap(){
+  const map={};
+  const get=name=>{const k=nameKey(name);
+    if(!k)return null;
+    return map[k]||(map[k]={name:String(name).trim(),w:0,d:0,l:0})};
+  const addMatch=(nameA,nameB,result)=>{
+    const A=get(nameA),B=get(nameB);if(!A||!B||!result)return;
+    const[gA,gB]=RESULT_GAMES[result]||[0,0];
+    if(gA>gB){A.w++;B.l++}else if(gB>gA){B.w++;A.l++}else{A.d++;B.d++}};
+  const addRounds=(rounds,nameOf)=>{
+    for(const r of rounds||[])for(const m of r.matches||[])
+      if(!m.bye&&m.result)addMatch(nameOf(m.a),nameOf(m.b),m.result)};
+  /* torneio atual */
+  addRounds(s().rounds,id=>{const p=player(id);return p?p.name:''});
+  if(s().cut)addRounds(s().cut.rounds,id=>{const p=player(id);return p?p.name:''});
+  /* eventos arquivados */
+  for(const ev of app.events||[]){
+    const roster=Array.isArray(ev.players)?ev.players:[];
+    const nameOf=id=>{const p=roster.find(x=>x.id===id);return p?p.name:''};
+    addRounds(ev.roundHistory,nameOf);
+    if(ev.cut)addRounds(ev.cut.rounds,nameOf);
+  }
+  /* partidas passadas importadas */
+  for(const pm of app.pastMatches||[]){
+    if(pm.aggregate){const A=get(pm.aName);
+      if(A){A.w+=Number(pm.wins)||0;A.l+=Number(pm.losses)||0;A.d+=Number(pm.draws)||0}}
+    else addMatch(pm.aName,pm.bName,pm.result);
+  }
+  for(const k in map){const c=map[k];c.games=c.w+c.d+c.l;
+    c.wr=c.games?(c.w+0.5*c.d)/c.games:0}
+  return map;
+}
+function careerWinrates(){
+  const map=careerMap(),out={};
+  for(const p of s().players)out[p.id]=map[nameKey(p.name)]||{w:0,d:0,l:0,games:0,wr:0};
+  return out;
+}
+const wrText=c=>c&&c.games?Math.round(c.wr*100)+'%':'—';
+const careerText=c=>c&&c.games?c.w+'V'+(c.d?' '+c.d+'E':'')+' '+c.l+'D':'sem partidas';
 const activePlayers=()=>s().players.filter(p=>p.checkedIn&&!p.dropped);
 function targetRounds(){return targetRoundsFor(activePlayers().length||s().players.length,s().roundMode,s().roundLimit)}
 function currentMatches(){
@@ -688,7 +799,15 @@ function normalize(v){
   if(cur.cut&&Array.isArray(cur.cut.rounds))
     cur.cut.rounds=cur.cut.rounds.map(r=>({name:r.name,matches:(r.matches||[]).map(normalizeMatch)}));
   else cur.cut=null;
-  return{schema:3,current:cur,events:Array.isArray(v.events)?v.events:[]};
+  return{schema:3,current:cur,events:Array.isArray(v.events)?v.events:[],
+    pastMatches:Array.isArray(v.pastMatches)?v.pastMatches.filter(pm=>pm&&pm.aName)
+      .map(pm=>({id:pm.id||uid(),aName:String(pm.aName).slice(0,40),
+        bName:pm.bName?String(pm.bName).slice(0,40):'',
+        result:RESULT_GAMES[pm.result]?pm.result:null,
+        aggregate:!!pm.aggregate,wins:Number(pm.wins)||0,
+        losses:Number(pm.losses)||0,draws:Number(pm.draws)||0,
+        event:pm.event?String(pm.event).slice(0,60):'',
+        date:pm.date||null})):[]};
 }
 function migrateOld(old){ /* v1 */
   const base=fresh();
@@ -967,6 +1086,94 @@ document.getElementById('saveSettingsBtn').onclick=()=>{
 document.getElementById('roundMode').onchange=e=>{
   document.getElementById('roundLimit').disabled=e.target.value!=='manual'};
 
+/* ---- partidas passadas (alimentam o winrate de carreira) ---- */
+function addPastMatch(aName,bName,result,eventLabel){
+  aName=String(aName||'').trim().slice(0,40);bName=String(bName||'').trim().slice(0,40);
+  if(!aName||!bName)return false;
+  if(nameKey(aName)===nameKey(bName))return false;
+  if(!RESULT_GAMES[result])return false;
+  app.pastMatches.push({id:uid(),aName,bName,result,aggregate:false,
+    event:String(eventLabel||'').trim().slice(0,60),date:new Date().toISOString()});
+  return true;
+}
+function addPastAggregate(name,wins,losses,draws,eventLabel){
+  name=String(name||'').trim().slice(0,40);
+  wins=Math.max(0,Math.min(999,Number(wins)||0));
+  losses=Math.max(0,Math.min(999,Number(losses)||0));
+  draws=Math.max(0,Math.min(999,Number(draws)||0));
+  if(!name||wins+losses+draws===0)return false;
+  app.pastMatches.push({id:uid(),aName:name,bName:'',result:null,aggregate:true,
+    wins,losses,draws,event:String(eventLabel||'').trim().slice(0,60),
+    date:new Date().toISOString()});
+  return true;
+}
+/* Linha do lote: "Nome A 2-1 Nome B" ou "Nome 12/5" ou "Nome 12/1/5" (V/E/D) */
+function parsePastLine(line){
+  line=String(line||'').trim();if(!line)return false;
+  let m=line.match(/^(.+?)\s+(\d+)\s*[-–x]\s*(\d+)\s+(.+)$/);
+  if(m){
+    const result=m[2]+'-'+m[3];
+    if(RESULT_GAMES[result])return addPastMatch(m[1],m[4],result,'Importado em lote');
+    return false;
+  }
+  m=line.match(/^(.+?)\s+(\d+)\s*\/\s*(\d+)(?:\s*\/\s*(\d+))?$/);
+  if(m){
+    if(m[4]!==undefined)return addPastAggregate(m[1],m[2],m[4],m[3],'Importado em lote');
+    return addPastAggregate(m[1],m[2],m[3],0,'Importado em lote');
+  }
+  return false;
+}
+document.getElementById('addPastBtn').onclick=()=>{
+  const a=document.getElementById('pastA'),b=document.getElementById('pastB');
+  const ok=addPastMatch(a.value,b.value,document.getElementById('pastResult').value,
+    document.getElementById('pastEvent').value);
+  if(!ok)return toast('Confira os nomes: precisa de dois jogadores diferentes.');
+  a.value='';b.value='';persist();render();
+  toast('Partida passada registrada. Winrate atualizado.');
+};
+document.getElementById('bulkPastBtn').onclick=()=>{
+  const lines=document.getElementById('pastBulk').value.split(/\r?\n/)
+    .map(x=>x.trim()).filter(Boolean);
+  if(!lines.length)return toast('Cole as partidas, uma por linha.');
+  let ok=0;const bad=[];
+  for(const line of lines){if(parsePastLine(line))ok++;else bad.push(line)}
+  document.getElementById('pastBulk').value=bad.join('\n');
+  persist();render();
+  toast(ok+' registro(s) importado(s).'+(bad.length?' '+bad.length+' linha(s) não reconhecida(s) — ficaram na caixa.':''));
+};
+function removePast(id){
+  const pm=(app.pastMatches||[]).find(x=>x.id===id);if(!pm)return;
+  if(!confirm('Remover este registro do winrate?'))return;
+  app.pastMatches=app.pastMatches.filter(x=>x.id!==id);
+  persist();render();toast('Registro removido.');
+}
+function renderPast(){
+  const list=document.getElementById('pastList');
+  const items=[...(app.pastMatches||[])].reverse();
+  document.getElementById('pastCount').textContent=items.length+' REGISTRO(S)';
+  const known=new Set();
+  s().players.forEach(p=>known.add(p.name));
+  (app.events||[]).forEach(ev=>(ev.players||[]).forEach(p=>known.add(p.name)));
+  items.forEach(pm=>{known.add(pm.aName);if(pm.bName)known.add(pm.bName)});
+  document.getElementById('knownPlayers').innerHTML=
+    [...known].sort((a,b)=>a.localeCompare(b,'pt-BR'))
+      .map(n=>`<option value="${esc(n)}">`).join('');
+  if(!items.length){
+    list.innerHTML='<div class="empty"><strong>Nenhuma partida passada importada</strong>'+
+      'O winrate por enquanto vem só dos torneios jogados no app.</div>';
+    return;
+  }
+  list.innerHTML=items.slice(0,60).map(pm=>`<div class="past-row">
+    <div>${pm.aggregate
+      ?`<b>${esc(pm.aName)}</b> · placar agregado <b>${pm.wins}V${pm.draws?' '+pm.draws+'E':''} ${pm.losses}D</b>`
+      :`<b>${esc(pm.aName)}</b> ${esc(pm.result.replace('-',' – '))} <b>${esc(pm.bName)}</b>`}
+      ${pm.event?`<div class="sub2">${esc(pm.event)}</div>`:''}</div>
+    <button class="btn small danger" data-past-remove="${pm.id}">Remover</button></div>`).join('')
+    +(items.length>60?'<p class="sub">Mostrando os 60 registros mais recentes de '+items.length+'.</p>':'');
+  list.querySelectorAll('[data-past-remove]').forEach(b=>
+    b.onclick=()=>removePast(b.dataset.pastRemove));
+}
+
 /* ---- backup JSON ---- */
 function exportBackup(){
   const slug=s().name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
@@ -1134,7 +1341,7 @@ async function copyText(text){
 }
 function recordText(st){return st.w+'-'+st.d+'-'+st.l}
 function rankingMessage(){
-  const st=stats(),rows=standings();
+  const st=stats(),wr=careerWinrates(),rows=standings();
   const date=new Date().toLocaleDateString('pt-BR');
   let out='🏆 *RIFTBOUND — '+s().name.toUpperCase()+'*\n📅 '+date+' · '+phaseText()+'\n\n';
   if(!rows.length)return out+'Nenhum jogador inscrito.';
@@ -1142,7 +1349,8 @@ function rankingMessage(){
   rows.forEach((p,i)=>{
     const medal=i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1)+'.';
     out+=medal+' *'+p.name+'*'+(p.legend?' ('+p.legend+')':'')+' — '+
-      st[p.id].points+' pts | '+recordText(st[p.id])+(p.dropped?' | drop':'')+'\n';
+      st[p.id].points+' pts | '+recordText(st[p.id])+
+      (wr[p.id].games?' | WR '+wrText(wr[p.id]):'')+(p.dropped?' | drop':'')+'\n';
   });
   if(s().championId&&player(s().championId))
     out+='\n👑 Campeão: *'+player(s().championId).name+'*\n';
@@ -1165,6 +1373,165 @@ document.getElementById('copyRankingBtn').onclick=()=>copyText(rankingMessage())
 document.getElementById('copyRankingQuick').onclick=()=>copyText(rankingMessage());
 document.getElementById('copyPairingsBtn').onclick=()=>copyText(pairingsMessage());
 document.getElementById('copyPairingsBtn2').onclick=()=>copyText(pairingsMessage());
+
+/* ---- arte do pódio (canvas, foto da Legend de cada jogador) ---- */
+function loadArtImage(src){
+  return new Promise(resolve=>{
+    if(!src)return resolve(null);
+    const img=new Image();
+    img.onload=()=>resolve(img);img.onerror=()=>resolve(null);
+    img.src=src;
+  });
+}
+function rr(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+}
+function circlePhoto(ctx,img,cx,cy,r,ring,fallback){
+  ctx.save();
+  ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.closePath();
+  ctx.fillStyle='#0d1b33';ctx.fill();ctx.clip();
+  if(img)ctx.drawImage(img,cx-r,cy-r,r*2,r*2);
+  else{ctx.fillStyle='#c8aa6e';ctx.font='800 '+Math.round(r*0.9)+'px Georgia,serif';
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(fallback||'?',cx,cy+2)}
+  ctx.restore();
+  ctx.beginPath();ctx.arc(cx,cy,r,0,7);
+  ctx.strokeStyle=ring;ctx.lineWidth=Math.max(3,r*0.07);ctx.stroke();
+}
+async function drawPodiumArt(){
+  const rowsAll=standings(),st=stats(),wr=careerWinrates();
+  if(!rowsAll.length){toast('Cadastre jogadores antes de gerar a arte.');return}
+  const champ=(s().phase==='finished'&&s().championId&&player(s().championId))
+    ?player(s().championId):rowsAll[0];
+  const rows=rowsAll.slice(0,12);
+  const imgs={};
+  await Promise.all(rows.map(async p=>{imgs[p.id]=await loadArtImage(legendArt(p.legend))}));
+  const cv=document.getElementById('podiumCanvas'),ctx=cv.getContext('2d');
+  const W=cv.width,H=cv.height;
+  const bg=ctx.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,'#0d1b33');bg.addColorStop(.55,'#071222');bg.addColorStop(1,'#010a13');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  const glow=ctx.createRadialGradient(W/2,240,40,W/2,240,620);
+  glow.addColorStop(0,'rgba(10,200,185,.28)');glow.addColorStop(1,'rgba(10,200,185,0)');
+  ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
+  let seed=42;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
+  ctx.fillStyle='rgba(240,230,210,.75)';
+  for(let i=0;i<130;i++){ctx.globalAlpha=.25+rnd()*.65;
+    ctx.beginPath();ctx.arc(rnd()*W,rnd()*H,rnd()*2.2+.6,0,7);ctx.fill()}
+  ctx.globalAlpha=1;
+  ctx.strokeStyle='#c8aa6e';ctx.lineWidth=4;rr(ctx,28,28,W-56,H-56,26);ctx.stroke();
+  ctx.strokeStyle='rgba(10,200,185,.55)';ctx.lineWidth=1.5;rr(ctx,42,42,W-84,H-84,20);ctx.stroke();
+  ctx.textAlign='center';ctx.textBaseline='alphabetic';
+  try{ctx.letterSpacing='14px'}catch(e){}
+  ctx.fillStyle='#f0e6d2';ctx.font='800 74px Georgia,serif';
+  ctx.fillText('RIFTBOUND',W/2,138);
+  try{ctx.letterSpacing='6px'}catch(e){}
+  ctx.fillStyle='#c8aa6e';ctx.font='800 40px Arial,sans-serif';
+  ctx.fillText(s().name.toUpperCase().slice(0,34),W/2,198);
+  try{ctx.letterSpacing='3px'}catch(e){}
+  ctx.fillStyle='#93a0bd';ctx.font='600 25px Arial,sans-serif';
+  ctx.fillText(new Date().toLocaleDateString('pt-BR')+' · '+phaseText().toUpperCase(),W/2,242);
+  try{ctx.letterSpacing='0px'}catch(e){}
+  /* segmentos hextech decorativos */
+  for(let i=0;i<8;i++){
+    const x=W/2-252+i*64,y=272;
+    ctx.beginPath();
+    ctx.moveTo(x+10,y);ctx.lineTo(x+46,y);ctx.lineTo(x+58,y+13);ctx.lineTo(x+46,y+26);
+    ctx.lineTo(x+10,y+26);ctx.lineTo(x-2,y+13);ctx.closePath();
+    ctx.fillStyle=i===7?'#e8b34b':'#0ac8b9';ctx.fill();
+  }
+  /* cartão do campeão / líder */
+  const cy=330,ch=252;
+  ctx.fillStyle='rgba(13,27,51,.92)';rr(ctx,84,cy,W-168,ch,22);ctx.fill();
+  ctx.strokeStyle='#c8aa6e';ctx.lineWidth=3;rr(ctx,84,cy,W-168,ch,22);ctx.stroke();
+  circlePhoto(ctx,imgs[champ.id],232,cy+ch/2,92,'#c8aa6e',(champ.name[0]||'?').toUpperCase());
+  ctx.textAlign='left';
+  try{ctx.letterSpacing='7px'}catch(e){}
+  ctx.fillStyle='#c8aa6e';ctx.font='800 27px Arial,sans-serif';
+  ctx.fillText(s().phase==='finished'?'♛ CAMPEÃO':'LÍDER DO TORNEIO',368,cy+72);
+  try{ctx.letterSpacing='0px'}catch(e){}
+  ctx.fillStyle='#ffffff';ctx.font='800 66px Georgia,serif';
+  ctx.fillText(champ.name.slice(0,22),366,cy+142);
+  ctx.fillStyle='#7ff3e8';ctx.font='700 31px Arial,sans-serif';
+  ctx.fillText((champ.legend?champ.legend+' · ':'')+st[champ.id].points+' pts · '+
+    recordText(st[champ.id])+(wr[champ.id].games?' · WR '+wrText(wr[champ.id]):''),368,cy+192);
+  /* linhas da classificação */
+  const top=cy+ch+34,bottom=H-104;
+  const rowH=Math.min(88,(bottom-top)/rows.length);
+  rows.forEach((p,i)=>{
+    const y=top+i*rowH;
+    ctx.fillStyle=i<3?'rgba(200,170,110,.13)':'rgba(255,255,255,.035)';
+    rr(ctx,84,y,W-168,rowH-10,14);ctx.fill();
+    ctx.strokeStyle=i<3?'rgba(200,170,110,.65)':'rgba(147,160,189,.28)';
+    ctx.lineWidth=1.5;rr(ctx,84,y,W-168,rowH-10,14);ctx.stroke();
+    ctx.textAlign='center';
+    ctx.fillStyle=i<3?'#e8b34b':'#93a0bd';ctx.font='800 34px Arial,sans-serif';
+    ctx.fillText((i+1)+'º',138,y+rowH/2+12);
+    circlePhoto(ctx,imgs[p.id],212,y+(rowH-10)/2,Math.min(31,(rowH-18)/2),
+      i<3?'#c8aa6e':'rgba(10,200,185,.7)',(p.name[0]||'?').toUpperCase());
+    ctx.textAlign='left';
+    if(rowH>=72){
+      ctx.fillStyle='#ffffff';ctx.font='800 32px Arial,sans-serif';
+      ctx.fillText(p.name.slice(0,24),262,y+rowH/2-2);
+      ctx.fillStyle='#93a0bd';ctx.font='600 23px Arial,sans-serif';
+      ctx.fillText((p.legend||'sem Legend')+(p.dropped?' · drop':''),262,y+rowH/2+27);
+      ctx.textAlign='right';
+      ctx.fillStyle='#f0e6d2';ctx.font='800 31px Arial,sans-serif';
+      ctx.fillText(recordText(st[p.id]),W-118,y+rowH/2-2);
+      ctx.fillStyle='#93a0bd';ctx.font='600 23px Arial,sans-serif';
+      ctx.fillText(st[p.id].points+' pts'+(wr[p.id].games?' · WR '+wrText(wr[p.id]):''),
+        W-118,y+rowH/2+27);
+    }else{ /* muitos jogadores: uma linha por pessoa, sem sobrepor */
+      ctx.fillStyle='#ffffff';ctx.font='800 27px Arial,sans-serif';
+      const nw=ctx.measureText(p.name.slice(0,20)).width;
+      ctx.fillText(p.name.slice(0,20),262,y+rowH/2+9);
+      ctx.fillStyle='#93a0bd';ctx.font='600 22px Arial,sans-serif';
+      ctx.fillText('· '+(p.legend||'sem Legend')+(p.dropped?' · drop':''),274+nw,y+rowH/2+9);
+      ctx.textAlign='right';
+      ctx.fillStyle='#f0e6d2';ctx.font='800 26px Arial,sans-serif';
+      ctx.fillText(recordText(st[p.id])+' · '+st[p.id].points+' pts'+
+        (wr[p.id].games?' · WR '+wrText(wr[p.id]):''),W-118,y+rowH/2+9);
+    }
+  });
+  ctx.textAlign='center';
+  ctx.fillStyle='#c8aa6e';ctx.font='800 27px Arial,sans-serif';
+  ctx.fillText(rowsAll.length>rows.length
+    ?'+ '+(rowsAll.length-rows.length)+' jogadores · valeu a todo mundo que colou!'
+    :'Valeu a todo mundo que colou!',W/2,H-58);
+  document.getElementById('artBackdrop').classList.add('open');
+}
+function podiumBlob(){
+  return new Promise(resolve=>document.getElementById('podiumCanvas').toBlob(resolve,'image/png'));
+}
+const podiumFileName=()=>'podio-'+s().name.toLowerCase().normalize('NFD')
+  .replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.png';
+document.getElementById('podiumArtBtn').onclick=drawPodiumArt;
+document.getElementById('artCloseBtn').onclick=()=>
+  document.getElementById('artBackdrop').classList.remove('open');
+document.getElementById('artBackdrop').addEventListener('click',e=>{
+  if(e.target.id==='artBackdrop')e.target.classList.remove('open')});
+document.getElementById('artDownloadBtn').onclick=async()=>{
+  const blob=await podiumBlob();if(!blob)return;
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=podiumFileName();a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  toast('Arte do pódio baixada.');
+};
+document.getElementById('artShareBtn').onclick=async()=>{
+  const blob=await podiumBlob();if(!blob)return;
+  const file=new File([blob],podiumFileName(),{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:'Pódio — '+s().name})}catch(e){}
+  }else{
+    document.getElementById('artDownloadBtn').click();
+    toast('Compartilhar não disponível aqui — baixei a arte para você enviar.');
+  }
+};
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-art]'))drawPodiumArt();
+});
 
 /* ================= RENDER ================= */
 const pct=x=>Math.round(x*100)+'%';
@@ -1241,12 +1608,12 @@ document.addEventListener('click',e=>{
 });
 
 function leadersHTML(limit){
-  const st=stats(),rows=standings().slice(0,limit);
+  const st=stats(),wr=careerWinrates(),rows=standings().slice(0,limit);
   if(!rows.length)return'<div class="empty">A classificação aparece após o cadastro.</div>';
   return rows.map((p,i)=>`<div class="rank-row ${i<3?'top':''}">
     <div class="rank-num">${i+1}</div>
     <div><div class="rank-name">${esc(p.name)}${p.dropped?' <span class="pill red">DROP</span>':''}</div>
-    <div class="rank-sub">${p.legend?esc(p.legend)+' · ':''}OMW ${pct(st[p.id].omw)}</div></div>
+    <div class="rank-sub">${p.legend?esc(p.legend)+' · ':''}<span class="wr">WR ${wrText(wr[p.id])}</span> · OMW ${pct(st[p.id].omw)}</div></div>
     <div class="rank-pts">${st[p.id].points}<small>${recordText(st[p.id])}</small></div></div>`).join('');
 }
 function domainsHTML(){
@@ -1264,10 +1631,11 @@ function championHTML(){
   const c=player(s().championId);
   return `<div class="champion"><div class="trophy">♛</div>
     <div class="eyebrow">CAMPEÃO DO TORNEIO</div><h3>${esc(c.name)}</h3>
-    <p>${c.legend?esc(c.legend)+' · ':''}${esc(s().name)}</p></div>`;
+    <p>${c.legend?esc(c.legend)+' · ':''}${esc(s().name)}</p>
+    <button class="btn gold" data-art="1" style="margin-top:14px">♛ Gerar arte do pódio</button></div>`;
 }
 function renderPlayers(){
-  const st=stats(),list=document.getElementById('playerList');
+  const st=stats(),wr=careerWinrates(),list=document.getElementById('playerList');
   document.getElementById('playerCount').textContent=
     s().players.length+' INSCRITOS · '+activePlayers().length+' NO SORTEIO';
   if(!s().players.length){
@@ -1281,7 +1649,8 @@ function renderPlayers(){
         ${p.late?'<span class="pill">ENTRADA TARDIA</span>':''}
         ${p.dropped?'<span class="pill red">DROP</span>':''}</div>
         <div class="player-meta">${p.legend?esc(p.legend):'sem Legend'}${domainDots(p)}
-        · ${recordText(st[p.id])} · ${st[p.id].points} pts${st[p.id].byes?' · '+st[p.id].byes+' BYE':''}</div></div>
+        · ${recordText(st[p.id])} · ${st[p.id].points} pts${st[p.id].byes?' · '+st[p.id].byes+' BYE':''}
+        · <span class="wr">winrate ${wrText(wr[p.id])}</span> <small>(${careerText(wr[p.id])})</small></div></div>
       <label class="check"><input type="checkbox" data-checkin="${p.id}"
         ${p.checkedIn?'checked':''} ${s().rounds.length||p.dropped?'disabled':''}> Check-in</label>
       ${p.dropped
@@ -1320,20 +1689,22 @@ function renderMatches(){
   box.innerHTML='<div class="matches">'+ms.map((m,i)=>matchCard(m,i,true)).join('')+'</div>';
 }
 function renderStandings(){
-  const st=stats(),rows=standings(),wrap=document.getElementById('standingsTableWrap');
+  const st=stats(),wr=careerWinrates(),rows=standings(),wrap=document.getElementById('standingsTableWrap');
   document.getElementById('standingsSub').textContent=
     phaseText()+' · '+s().players.length+' jogadores · '+pendingMatches().length+' mesa(s) pendente(s)';
   if(!rows.length){
     wrap.innerHTML='<div class="empty">Cadastre jogadores para montar a classificação.</div>';
   }else{
     wrap.innerHTML=`<table><thead><tr><th>#</th><th>Jogador</th><th>Pts</th><th>V-E-D</th>
-      <th>BYE</th><th>OMW%</th><th>GW%</th><th>OGW%</th></tr></thead><tbody>${
+      <th>Winrate</th><th>BYE</th><th>OMW%</th><th>GW%</th><th>OGW%</th></tr></thead><tbody>${
       rows.map((p,i)=>`<tr class="${s().cutSize&&i===s().cutSize-1?'cut-line':''} ${p.dropped?'dropped':''}">
         <td><span class="rank-num ${i<3?'top':''}" style="${i<3?'color:var(--gold)':''}">${String(i+1).padStart(2,'0')}</span></td>
         <td><b>${esc(p.name)}</b>${p.dropped?' <span class="pill red">DROP</span>':''}
           <div class="rank-sub">${p.legend?esc(p.legend):''}${domainDots(p)}</div></td>
         <td><b style="color:var(--gold2)">${st[p.id].points}</b></td>
-        <td>${recordText(st[p.id])}</td><td>${st[p.id].byes||'—'}</td>
+        <td>${recordText(st[p.id])}</td>
+        <td><span class="wr">${wrText(wr[p.id])}</span><div class="rank-sub">${careerText(wr[p.id])}</div></td>
+        <td>${st[p.id].byes||'—'}</td>
         <td>${pct(st[p.id].omw)}</td><td>${pct(st[p.id].gwp)}</td><td>${pct(st[p.id].ogw)}</td>
       </tr>`).join('')}</tbody></table>`+
       (s().cutSize?`<div class="rank-sub" style="padding:9px 13px">Linha azul = corte do Top ${s().cutSize}.</div>`:'');
@@ -1408,7 +1779,7 @@ function render(){
   document.getElementById('topLeaders2').innerHTML=leadersHTML(5);
   document.getElementById('domainsPanel').innerHTML=domainsHTML();
   document.getElementById('domainsPanel2').innerHTML=domainsHTML();
-  renderPlayers();renderMatches();renderStandings();renderHistory();
+  renderPlayers();renderMatches();renderStandings();renderHistory();renderPast();
   document.getElementById('roundMode').value=s().roundMode;
   document.getElementById('roundLimit').value=s().roundLimit;
   document.getElementById('roundLimit').disabled=s().roundMode!=='manual';
@@ -1441,6 +1812,20 @@ function seedDemo(){
       mk('Julia','Bruno','2-0'),mk('Pedro','Camila','0-2')]}
   ];
   ev.timerDuration=3600;ev.timerRemaining=38*60+42;
+  /* passado importado de exemplo: winrate de carreira desempata o pódio */
+  app.pastMatches=[
+    {id:uid(),aName:'Hohnny',bName:'',result:null,aggregate:true,wins:14,losses:6,draws:0,event:'Temporada passada'},
+    {id:uid(),aName:'Gabriel',bName:'',result:null,aggregate:true,wins:11,losses:7,draws:0,event:'Temporada passada'},
+    {id:uid(),aName:'Mariana',bName:'',result:null,aggregate:true,wins:9,losses:9,draws:0,event:'Temporada passada'},
+    {id:uid(),aName:'Rafael',bName:'',result:null,aggregate:true,wins:16,losses:4,draws:0,event:'Temporada passada'},
+    {id:uid(),aName:'Julia',bName:'Bruno',result:'2-1',aggregate:false,event:'Mega Nexus Night'},
+    {id:uid(),aName:'Camila',bName:'Pedro',result:'2-0',aggregate:false,event:'Mega Nexus Night'},
+  ];
+  if(new URLSearchParams(location.search).get('demo')==='final'){
+    ev.rounds[2].matches.forEach(m=>{if(!m.result)m.result='2-1'});
+    ev.phase='finished';
+    ev.championId=standings()[0].id;
+  }
   document.getElementById('saveLabel').textContent='Modo demonstração';
 }
 

@@ -1,4 +1,4 @@
-const CACHE='riftbound-manager-v3-1';
+const CACHE='riftbound-manager-v3-2';
 const CORE=['./','./index.html','./manifest.webmanifest','./assets/icon.svg','./assets/logo-horizontal.svg','./assets/legends.js'];
 self.addEventListener('install',event=>event.waitUntil(
   caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting())));

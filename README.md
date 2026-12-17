@@ -11,7 +11,9 @@ Roda **100% offline no aparelho do organizador**, sem servidor e sem login. Publ
 - Pareamento suíço por faixa de pontos, evitando revanche sempre que possível e avisando quando ela for inevitável.
 - **BYE** para o jogador de menor classificação que ainda não recebeu folga, valendo vitória (3 pontos).
 - Resultado **MD3** por mesa: 2–0, 2–1, empate, W.O. e correção de resultado.
-- Pontuação **3/1/0** e desempates **OMW% → GW% → OGW%**, com piso de 33%.
+- Pontuação **3/1/0** e desempates **winrate de carreira → OMW% → GW% → OGW%**, com piso de 33% nos percentuais de adversários. O winrate soma o torneio atual, os eventos arquivados e as partidas passadas importadas — é ele que ordena o pódio quando vários jogadores fecham com o mesmo placar (ex.: quatro 2/1).
+- **Importação de partidas passadas** (aba Histórico): resultados de torneios sem o app, um a um ou em lote (`Nome A 2-1 Nome B`), incluindo placar agregado antigo (`Nome 12/5`), para alimentar o winrate de carreira.
+- **Arte do pódio** gerada no aparelho (1080×1350): campeão em destaque e classificação completa com a **foto da Legend de cada jogador**, pontos, placar e winrate — baixar em PNG ou compartilhar direto para o grupo.
 - **Top 4 ou Top 8** opcional após o suíço, com chave visual e seeding pela classificação.
 - Cronômetro de rodada (60 min por padrão) com alertas sonoros aos 10, 5 e 0 minutos, tempo extra por mesa e **modo projetor** em tela cheia para a TV da loja.
 - Classificação ao vivo, meta de domínios do salão e cópia de confrontos/ranking para WhatsApp.
